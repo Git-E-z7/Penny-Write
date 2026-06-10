@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  msw: false
+  sharp: true
+  unrs-resolver: true
+patchedDependencies:
+  drizzle-kit@0.30.6: patches/drizzle-kit@0.30.6.patch

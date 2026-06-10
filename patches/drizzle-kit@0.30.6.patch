@@ -1,0 +1,39 @@
+diff --git a/bin.cjs b/bin.cjs
+index 959405ffb553981776dac860ff9a5c2853ceef70..47f8a587f5393151d799f5becab0626af7b88360 100644
+--- a/bin.cjs
++++ b/bin.cjs
+@@ -10903,7 +10903,15 @@ var init_postgres = __esm({
+       }),
+       objectType({
+         driver: undefinedType(),
+-        url: stringType().min(1)
++        url: stringType().min(1),
++        ssl: unionType([
++          literalType("require"),
++          literalType("allow"),
++          literalType("prefer"),
++          literalType("verify-full"),
++          booleanType(),
++          objectType({}).passthrough()
++        ]).optional()
+       }).transform((o) => {
+         delete o.driver;
+         return o;
+@@ -19398,6 +19406,7 @@ WHERE
+             for (const checks of tableChecks) {
+               let checkValue = checks.constraint_definition;
+               const constraintName = checks.constraint_name;
++              if (!checkValue) continue;
+               checkValue = checkValue.replace(/^CHECK\s*\(\(/, "").replace(/\)\)\s*$/, "");
+               checkConstraints[constraintName] = {
+                 name: constraintName,
+@@ -78377,7 +78386,8 @@ var init_connections = __esm({
+         const postgres = await import("postgres");
+         const { drizzle } = await import("drizzle-orm/postgres-js");
+         const { migrate: migrate2 } = await import("drizzle-orm/postgres-js/migrator");
+-        const client = "url" in credentials2 ? postgres.default(credentials2.url, { max: 1 }) : postgres.default({ ...credentials2, max: 1 });
++        const sslOpt = credentials2.ssl === "prefer" || credentials2.ssl === "require" || credentials2.ssl === "allow" ? { rejectUnauthorized: false } : credentials2.ssl === "verify-full" ? {} : credentials2.ssl || void 0;
++        const client = "url" in credentials2 ? postgres.default(credentials2.url, { max: 1, ssl: sslOpt }) : postgres.default({ ...credentials2, max: 1 });
+         const transparentParser = (val2) => val2;
+         for (const type of ["1184", "1082", "1083", "1114"]) {
+           client.options.parsers[type] = transparentParser;
